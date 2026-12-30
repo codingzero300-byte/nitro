@@ -1,6 +1,16 @@
 (() => {
 "use strict";
 
+/* =====================================================================
+   SUPABASE SETTINGS
+   Paste your project URL and anon (public) key from:
+   Supabase → Project Settings → API
+   Until you do, the site shows sample content and the dashboard stays locked.
+   ===================================================================== */
+const SUPABASE_URL = "PASTE_PROJECT_URL";      // e.g. https://abcd1234.supabase.co
+const SUPABASE_ANON_KEY = "PASTE_ANON_KEY";    // the public "anon" key
+const isConfigured = !SUPABASE_URL.startsWith("PASTE_") && !SUPABASE_ANON_KEY.startsWith("PASTE_");
+
 /* ---------- Text (Arabic and English) ---------- */
 const T = {
   ar: {
@@ -13,9 +23,9 @@ const T = {
     contactText: "لأي مشروع أو استفسار، اتصل بي مباشرة أو راسلني على واتساب.",
     whatsapp: "واتساب", adminTitle: "لوحة التحكم", adminLink: "لوحة التحكم",
     sample: "نموذج", open: "عرض العمل", dark: "الوضع الليلي", light: "الوضع النهاري",
-    needOwner: "هذه اللوحة للمالك فقط. سجّل الدخول بحسابك ثم افتح الرابط مرة أخرى.",
-    loginTitle: "تسجيل الدخول", password: "الرمز السري", login: "دخول", wrongPass: "الرمز السري غير صحيح",
-    setupTitle: "أول مرة: اختر رمزاً سرياً", setupBtn: "حفظ الرمز", shortPass: "الرمز لازم يكون 6 أحرف على الأقل",
+    needSetup: "الموقع ما هو مربوط بقاعدة البيانات بعد. أضف إعدادات Supabase في أول app.js.",
+    loginTitle: "تسجيل الدخول", email: "البريد الإلكتروني", password: "كلمة المرور", login: "دخول", logout: "تسجيل الخروج",
+    wrongPass: "البريد أو كلمة المرور غير صحيحة", shortPass: "كلمة المرور لازم تكون 6 أحرف على الأقل",
     profileTitle: "بياناتي", phone: "رقم التواصل", roleAr: "المسمى (عربي)", roleEn: "المسمى (English)", years: "سنوات الخبرة",
     ontimeField: "نسبة التسليم بالموعد (%)",
     save: "حفظ", saved: "تم الحفظ", errSave: "صار خطأ أثناء الحفظ", cancel: "إلغاء", edit: "تعديل", add: "إضافة", delete: "حذف",
@@ -24,14 +34,14 @@ const T = {
     addSkill: "إضافة أداة", editSkill: "تعديل أداة", skillName: "اسم الأداة", skillPercent: "النسبة (من 0 إلى 100)", skillsList: "الأدوات",
     addWork: "إضافة عمل", editWork: "تعديل عمل", titleAr: "العنوان (عربي)", titleEn: "العنوان (English)",
     descAr: "الوصف (عربي)", descEn: "الوصف (English)", tags: "الوسوم (افصل بفاصلة)",
-    image: "رابط الصورة (https)", imageFile: "أو ارفع صورة من جهازك", link: "رابط (https)",
+    image: "رابط الصورة (https)", link: "رابط (https)",
     addReview: "إضافة رأي عميل", editReview: "تعديل رأي عميل", clientName: "اسم العميل",
     textAr: "الرأي (عربي)", textEn: "الرأي (English)", ratingField: "التقييم (من 1 إلى 5)",
-    passwordTitle: "تغيير الرمز السري", currentPass: "الرمز الحالي", newPass: "الرمز الجديد", confirmPass: "تأكيد الرمز الجديد",
-    changePass: "تغيير الرمز", mismatch: "الرمزان غير متطابقين",
+    passwordTitle: "تغيير كلمة المرور", currentPass: "كلمة المرور الحالية", newPass: "كلمة المرور الجديدة", confirmPass: "تأكيد كلمة المرور الجديدة",
+    changePass: "تغيير كلمة المرور", mismatch: "كلمتا المرور غير متطابقتين",
     needTitle: "اكتب عنواناً واحداً على الأقل", needFields: "اكتب الاسم ورأياً واحداً على الأقل",
-    badUrl: "الرابط لازم يبدأ بـ https://", uploadFail: "ما قدرت أرفع الصورة، جرّب مرة ثانية",
-    logout: "تسجيل الخروج", backSite: "الرجوع للموقع", prev: "السابق", next: "التالي"
+    badUrl: "الرابط لازم يبدأ بـ https://",
+    backSite: "الرجوع للموقع", prev: "السابق", next: "التالي"
   },
   en: {
     navAbout: "About", navServices: "Services", navSkills: "Tools", navWorks: "Work", navReviews: "Reviews", navContact: "Contact",
@@ -43,9 +53,9 @@ const T = {
     contactText: "For any project or question, call me directly or message me on WhatsApp.",
     whatsapp: "WhatsApp", adminTitle: "Dashboard", adminLink: "Dashboard",
     sample: "Sample", open: "View project", dark: "Dark mode", light: "Light mode",
-    needOwner: "This dashboard is for the owner only. Sign in with your account, then open the link again.",
-    loginTitle: "Sign in", password: "Password", login: "Sign in", wrongPass: "Wrong password",
-    setupTitle: "First time: choose a password", setupBtn: "Save password", shortPass: "Password must be at least 6 characters",
+    needSetup: "The site is not connected to a database yet. Add the Supabase settings at the top of app.js.",
+    loginTitle: "Sign in", email: "Email", password: "Password", login: "Sign in", logout: "Sign out",
+    wrongPass: "Wrong email or password", shortPass: "Password must be at least 6 characters",
     profileTitle: "My details", phone: "Contact number", roleAr: "Role (Arabic)", roleEn: "Role (English)", years: "Years of experience",
     ontimeField: "On-time delivery (%)",
     save: "Save", saved: "Saved", errSave: "Something went wrong while saving", cancel: "Cancel", edit: "Edit", add: "Add", delete: "Delete",
@@ -54,14 +64,14 @@ const T = {
     addSkill: "Add a tool", editSkill: "Edit tool", skillName: "Tool name", skillPercent: "Level (0 to 100)", skillsList: "Tools",
     addWork: "Add a project", editWork: "Edit project", titleAr: "Title (Arabic)", titleEn: "Title (English)",
     descAr: "Description (Arabic)", descEn: "Description (English)", tags: "Tags (comma-separated)",
-    image: "Image URL (https)", imageFile: "Or upload a photo from your device", link: "Link (https)",
+    image: "Image URL (https)", link: "Link (https)",
     addReview: "Add a client review", editReview: "Edit client review", clientName: "Client name",
     textAr: "Review (Arabic)", textEn: "Review (English)", ratingField: "Rating (1 to 5)",
     passwordTitle: "Change password", currentPass: "Current password", newPass: "New password", confirmPass: "Confirm new password",
     changePass: "Change password", mismatch: "The passwords do not match",
     needTitle: "Enter at least one title", needFields: "Enter a name and at least one review",
-    badUrl: "Links must start with https://", uploadFail: "Couldn't upload the image, please try again",
-    logout: "Sign out", backSite: "Back to site", prev: "Previous", next: "Next"
+    badUrl: "Links must start with https://",
+    backSite: "Back to site", prev: "Previous", next: "Next"
   }
 };
 
@@ -104,7 +114,7 @@ const DEFAULTS = {
 /* ---------- State ---------- */
 const $ = id => document.getElementById(id);
 const state = { lang: "ar", theme: "dark" };
-let db = null, authed = false;
+let sb = null, user = null;
 let dbProfile = null, dbWorks = null, dbReviews = null, dbServices = null, dbSkills = null;
 const editors = {}; // collection name -> function that loads a row into its form
 
@@ -118,7 +128,6 @@ const services = () => (dbProfile && dbServices && dbServices.length) ? dbServic
 const skills = () => (dbProfile && dbSkills && dbSkills.length) ? dbSkills : DEFAULTS.skills;
 const isAdmin = () => location.hash === "#admin";
 const safeUrl = u => (/^https:\/\//.test(u) ? u : "");
-const safeImg = u => (/^https:\/\//.test(u) || /^\/_blob\//.test(u) ? u : "");
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -126,12 +135,28 @@ const el = (tag, cls, text) => {
   return e;
 };
 const note = text => el("p", "muted", text);
-async function sha(s) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("nitro|" + s));
-  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
-}
 function savePrefs() {
   try { localStorage.setItem("nitro-prefs", JSON.stringify({ lang: state.lang, theme: state.theme })); } catch (e) {}
+}
+
+/* ---------- Database helpers (one table, "docs", keyed by collection + id) ---------- */
+async function dbGet(col, id) {
+  const { data, error } = await sb.from("docs").select("data").eq("collection", col).eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data ? data.data : null;
+}
+async function dbList(col) {
+  const { data, error } = await sb.from("docs").select("id,data").eq("collection", col);
+  if (error) throw error;
+  return data.map(r => ({ ...r.data, id: r.id }));
+}
+async function dbSet(col, id, value) {
+  const { error } = await sb.from("docs").upsert({ collection: col, id, data: value });
+  if (error) throw error;
+}
+async function dbDelete(col, id) {
+  const { error } = await sb.from("docs").delete().eq("collection", col).eq("id", id);
+  if (error) throw error;
 }
 
 /* ---------- Public site ---------- */
@@ -159,7 +184,7 @@ function skillRow(k) {
 
 function workCard(w) {
   const c = el("article", "card");
-  const img = safeImg(w.image);
+  const img = safeUrl(w.image);
   if (img) {
     const i = el("img");
     i.src = img; i.alt = pick(w, "title"); i.loading = "lazy";
@@ -218,7 +243,6 @@ function field(d) {
   const start = d.value != null ? d.value : d.default;
   if (start != null) inp.value = start;
   if (d.placeholder) inp.placeholder = d.placeholder;
-  if (d.accept) inp.accept = d.accept;
   if (d.min != null) inp.min = d.min;
   if (d.max != null) inp.max = d.max;
   const lab = el("label", d.full ? "full" : "", d.label);
@@ -290,7 +314,6 @@ function crudForm(o) {
   editors[o.collection] = doc => {
     editing = doc;
     for (const d of o.fields) {
-      if (d.type === "file") continue;
       refs[d.key].value = doc[d.key] != null ? doc[d.key] : (d.default != null ? d.default : "");
     }
     heading.textContent = tr(o.editTitle);
@@ -302,21 +325,18 @@ function crudForm(o) {
     e.preventDefault();
     msg.className = "err"; msg.textContent = "";
     const vals = {};
-    for (const d of o.fields) {
-      vals[d.key] = d.type === "file" ? (refs[d.key].files[0] || null) : refs[d.key].value.trim();
-    }
+    for (const d of o.fields) vals[d.key] = refs[d.key].value.trim();
     const bad = o.validate ? o.validate(vals) : "";
     if (bad) { msg.textContent = tr(bad); return; }
     try {
       const prev = editing || { order: Date.now() };
       const id = editing ? editing.id : o.prefix + Date.now();
       const data = await o.build(vals, prev);
-      await db.doc(o.collection + "/" + id).set({ ...data, id, order: prev.order || Date.now(), sample: false });
+      await dbSet(o.collection, id, { ...data, id, order: prev.order || Date.now(), sample: false });
       reset();
       msg.className = "ok"; msg.textContent = tr("saved");
     } catch (err) {
-      const key = err && err.message;
-      msg.textContent = tr(key && T.ar[key] ? key : "errSave");
+      msg.textContent = tr("errSave");
     }
   });
 
@@ -361,20 +381,12 @@ function workForm() {
       { key: "desc_en", label: tr("descEn"), multi: true, full: true },
       { key: "tags", label: tr("tags") },
       { key: "image", label: tr("image"), placeholder: "https://" },
-      { key: "image_file", label: tr("imageFile"), type: "file", accept: "image/*" },
       { key: "link", label: tr("link"), placeholder: "https://" }
     ],
     validate: v => (!v.title_ar && !v.title_en) ? "needTitle"
       : ((v.image && !safeUrl(v.image)) || (v.link && !safeUrl(v.link))) ? "badUrl" : "",
-    build: async (v, prev) => {
-      let image = v.image || prev.image || "";
-      if (v.image_file) {
-        try { image = await uploadImage(v.image_file); }
-        catch (e) { throw new Error("uploadFail"); }
-      }
-      return { title_ar: v.title_ar, title_en: v.title_en, desc_ar: v.desc_ar, desc_en: v.desc_en,
-               tags: v.tags, image, link: v.link };
-    }
+    build: async v => ({ title_ar: v.title_ar, title_en: v.title_en, desc_ar: v.desc_ar, desc_en: v.desc_en,
+                         tags: v.tags, image: v.image, link: v.link })
   });
 }
 
@@ -400,49 +412,31 @@ function route() {
   if (on) renderAdmin();
 }
 
-async function renderAdmin() {
-  if (authed) return buildDash();
+function renderAdmin() {
+  if (user) return buildDash();
   const box = $("adminBody");
-  if (!db) { box.replaceChildren(note(tr("needOwner"))); return; }
-  let snap;
-  try {
-    snap = await db.doc("auth/main").get();
-  } catch (e) {
-    box.replaceChildren(note(tr("needOwner")));
-    return;
-  }
-  if (!isAdmin() || authed) return;
-  box.replaceChildren(snap.exists ? loginForm(snap.data().hash) : setupForm());
+  if (!sb) { box.replaceChildren(note(tr("needSetup"))); return; }
+  box.replaceChildren(loginForm());
 }
 
-function loginForm(hash) {
-  return formBox(tr("loginTitle"), [{ key: "pw", label: tr("password"), type: "password" }], tr("login"), async r => {
-    if ((await sha(r.pw.value)) !== hash) return "wrongPass";
-    authed = true;
-    buildDash();
-    return true;
-  }, { reset: false });
-}
-
-function setupForm() {
-  return formBox(tr("setupTitle"), [{ key: "pw", label: tr("password"), type: "password" }], tr("setupBtn"), async r => {
-    const v = r.pw.value;
-    if (v.length < 6) return "shortPass";
-    await db.doc("auth/main").set({ hash: await sha(v) });
-    const ps = await db.doc("profile/main").get();
-    if (!ps.exists) await seed();
-    authed = true;
-    buildDash();
+function loginForm() {
+  return formBox(tr("loginTitle"), [
+    { key: "email", label: tr("email"), type: "email" },
+    { key: "pw", label: tr("password"), type: "password" }
+  ], tr("login"), async r => {
+    if (r.pw.value.length < 6) return "shortPass";
+    const { error } = await sb.auth.signInWithPassword({ email: r.email.value.trim(), password: r.pw.value });
+    if (error) return "wrongPass";
     return true;
   }, { reset: false });
 }
 
 async function seed() {
-  await db.doc("profile/main").set({ ...DEFAULTS.profile });
-  for (const s of DEFAULTS.services) await db.doc("services/" + s.id).set({ ...s });
-  for (const k of DEFAULTS.skills) await db.doc("skills/" + k.id).set({ ...k });
-  for (const w of DEFAULTS.works) await db.doc("works/" + w.id).set({ ...w });
-  for (const r of DEFAULTS.reviews) await db.doc("reviews/" + r.id).set({ ...r });
+  await dbSet("profile", "main", { ...DEFAULTS.profile });
+  for (const s of DEFAULTS.services) await dbSet("services", s.id, { ...s });
+  for (const k of DEFAULTS.skills) await dbSet("skills", k.id, { ...k });
+  for (const w of DEFAULTS.works) await dbSet("works", w.id, { ...w });
+  for (const r of DEFAULTS.reviews) await dbSet("reviews", r.id, { ...r });
 }
 
 function listRow(label, onDelete, onEdit) {
@@ -475,7 +469,7 @@ function drawLists() {
     if (!box) continue;
     box.replaceChildren(...L.items().map(it => listRow(
       L.label(it) + (it.sample ? " · " + tr("sample") : ""),
-      () => db.doc(L.col + "/" + it.id).delete(),
+      () => dbDelete(L.col, it.id),
       editors[L.col] ? () => editors[L.col](it) : null
     )));
   }
@@ -489,13 +483,6 @@ function listPanel(title, id) {
   return p;
 }
 
-async function uploadImage(file) {
-  const assets = window.claude && window.claude.use ? await window.claude.use("assets") : null;
-  if (!assets) throw new Error("uploads unavailable");
-  const up = await assets.upload(file);
-  return up.url;
-}
-
 function buildDash() {
   const p = profile();
   const wrap = el("div", "dash");
@@ -506,8 +493,8 @@ function buildDash() {
   back.href = "#top";
   const out = el("button", "danger", tr("logout"));
   out.type = "button";
-  out.addEventListener("click", () => {
-    authed = false;
+  out.addEventListener("click", async () => {
+    await sb.auth.signOut();
     location.hash = "#top";
   });
   acts.append(back, out);
@@ -521,7 +508,7 @@ function buildDash() {
     { key: "years", label: tr("years"), type: "number", value: p.years },
     { key: "ontime", label: tr("ontimeField"), type: "number", min: 0, max: 100, value: p.ontime }
   ], tr("save"), async r => {
-    await db.doc("profile/main").set({
+    await dbSet("profile", "main", {
       phone: r.phone.value.trim(),
       role_ar: r.role_ar.value.trim(),
       role_en: r.role_en.value.trim(),
@@ -541,11 +528,12 @@ function buildDash() {
     { key: "np", label: tr("newPass"), type: "password" },
     { key: "nc", label: tr("confirmPass"), type: "password" }
   ], tr("changePass"), async r => {
-    const snap = await db.doc("auth/main").get();
-    if (!snap.exists || (await sha(r.cur.value)) !== snap.data().hash) return "wrongPass";
     if (r.np.value.length < 6) return "shortPass";
     if (r.np.value !== r.nc.value) return "mismatch";
-    await db.doc("auth/main").set({ hash: await sha(r.np.value) });
+    const check = await sb.auth.signInWithPassword({ email: user.email, password: r.cur.value });
+    if (check.error) return "wrongPass";
+    const { error } = await sb.auth.updateUser({ password: r.np.value });
+    if (error) throw error;
     return true;
   }));
 
@@ -553,39 +541,53 @@ function buildDash() {
   drawLists();
 }
 
-/* ---------- Live data (only when the page is connected to its database) ---------- */
+/* ---------- Live data from Supabase ---------- */
 const byOrder = (a, b) => (b.order || 0) - (a.order || 0);
 const byOrderAsc = (a, b) => (a.order || 0) - (b.order || 0);
 
-function watch(col, sorter, set) {
-  db.collection(col).onSnapshot(s => {
-    set(s.docs.map(d => d.data()).filter(Boolean).sort(sorter));
+async function refresh() {
+  try {
+    const [p, ws, rs, ss, ks] = await Promise.all([
+      dbGet("profile", "main"),
+      dbList("works"), dbList("reviews"), dbList("services"), dbList("skills")
+    ]);
+    dbProfile = p;
+    dbWorks = ws.sort(byOrder);
+    dbReviews = rs.sort(byOrder);
+    dbServices = ss.sort(byOrderAsc);
+    dbSkills = ks.sort(byOrderAsc);
     render();
-    if (authed) drawLists();
-  });
+    if (user) drawLists();
+  } catch (e) {
+    // keep whatever is on screen; the next change will try again
+  }
 }
 
-function wire() {
-  db.doc("profile/main").onSnapshot(s => {
-    dbProfile = s.exists ? s.data() : null;
-    render();
-  });
-  watch("services", byOrderAsc, v => { dbServices = v; });
-  watch("skills", byOrderAsc, v => { dbSkills = v; });
-  watch("works", byOrder, v => { dbWorks = v; });
-  watch("reviews", byOrder, v => { dbReviews = v; });
-}
+async function connect() {
+  if (!isConfigured || !window.supabase) { render(); route(); return; }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-function connect() {
-  let p = null;
-  try { p = window.claude && window.claude.use ? window.claude.use("db") : null; } catch (e) { p = null; }
-  Promise.resolve(p).then(d => {
-    if (!d) return;
-    db = d;
-    wire();
-    render();
-    route();
-  }).catch(() => {});
+  const { data } = await sb.auth.getSession();
+  user = data.session ? data.session.user : null;
+
+  sb.auth.onAuthStateChange(async (event, session) => {
+    user = session ? session.user : null;
+    if (event === "SIGNED_IN") {
+      try {
+        const existing = await dbGet("profile", "main");
+        if (!existing) await seed();
+      } catch (e) {}
+    }
+    if (isAdmin()) renderAdmin();
+  });
+
+  sb.channel("docs-changes")
+    .on("postgres_changes", { event: "*", schema: "public", table: "docs" }, refresh)
+    .subscribe();
+
+  await refresh();
+  render();
+  route();
 }
 
 /* ---------- Review carousel: moves one card at a time, works in both directions ---------- */
@@ -614,16 +616,14 @@ function applyLang() {
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = tr(e.dataset.t); });
   $("langBtn").textContent = state.lang === "ar" ? "English" : "العربية";
   $("themeBtn").textContent = state.theme === "dark" ? tr("light") : tr("dark");
-  // Arrows point the way the carousel moves on screen.
   const rtl = state.lang === "ar";
   $("prevR").textContent = rtl ? "›" : "‹";
   $("nextR").textContent = rtl ? "‹" : "›";
   $("prevR").setAttribute("aria-label", tr("prev"));
   $("nextR").setAttribute("aria-label", tr("next"));
-  $("toTop").setAttribute("aria-label", "↑");
   document.title = "Haitham · nitro — " + (rtl ? "معرض أعمال" : "Portfolio");
   render();
-  if (authed && isAdmin()) buildDash();
+  if (user && isAdmin()) buildDash();
 }
 
 function setupReveal() {
@@ -670,8 +670,7 @@ function init() {
   window.addEventListener("hashchange", route);
   applyLang();
   setupReveal();
-  route();
-  connect();
+  connect().catch(() => { render(); route(); });
 }
 
 init();
