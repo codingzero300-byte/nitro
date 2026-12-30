@@ -1,0 +1,44 @@
+{
+  "_note": "Backup of the portfolio database as it is stored on claude.ai right now (2026-12-30). Password hash is not included.",
+  "profile": {
+    "ontime": 97,
+    "phone": "+961 70 443 914",
+    "role_ar": "مطوّر ومصمم واجهات",
+    "role_en": "Developer & UI designer",
+    "years": 2
+  },
+  "works": [
+    {
+      "id": "w1798562917120",
+      "order": 1798562917120,
+      "sample": false,
+      "title_ar": "بروتوفيليو",
+      "title_en": "Protofilo",
+      "desc_ar": "موقع تعريفي",
+      "desc_en": "web description",
+      "tags": "",
+      "image": "",
+      "link": "https://haytham-cloud.github.io/Protfilie/"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "r1",
+      "order": 2,
+      "sample": true,
+      "name": "عميل نموذجي",
+      "text_ar": "عمل احترافي وتسليم في الوقت المحدد.",
+      "text_en": "Professional work, delivered on time."
+    },
+    {
+      "id": "r2",
+      "order": 1,
+      "sample": true,
+      "name": "عميلة نموذجية",
+      "text_ar": "تواصل ممتاز وتفاصيل دقيقة جداً.",
+      "text_en": "Excellent communication and very precise details."
+    }
+  ],
+  "services": [],
+  "skills": []
+}
