@@ -4,20 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Haitham · nitro</title>
+<meta name="description" content="Haitham (nitro): designer and developer with two years of experience. Services, tools, projects, client reviews and contact.">
 <meta name="claude:search" content="Personal portfolio of Haitham, known as nitro: Arabic and English sections, a black and red theme, stat boxes, a services section with hover-animated buttons, skill bars, a review carousel with star ratings, a gallery of works and contact details, plus a password-protected dashboard for editing everything.">
-<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Haitham · nitro">
+<meta property="og:description" content="Designer and developer portfolio: services, projects, reviews and contact.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e53935'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='white' font-family='Arial' font-weight='900'%3En%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="C:\Users\hayssam\AppData\Local\Packages\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\LocalState\sessions\177EDCBBC7ACD7844AA8248E4F6A69E0E393EE2C\transfers\2026-53\style.css">
+
+
 </head>
 <body>
 <header class="topbar">
   <a href="#top" class="brand">nitro<span>.</span></a>
-  <nav class="nav">
+  <nav class="nav" id="mainNav">
     <a href="#about" data-t="navAbout"></a>
     <a href="#services" data-t="navServices"></a>
+    <a href="#skills" data-t="navSkills"></a>
     <a href="#works" data-t="navWorks"></a>
     <a href="#reviews" data-t="navReviews"></a>
     <a href="#contact" data-t="navContact"></a>
   </nav>
   <div class="controls">
+    <button id="menuBtn" class="btn ghost menu-btn" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="menu">☰</button>
     <button id="themeBtn" class="btn ghost" type="button"></button>
     <button id="langBtn" class="btn ghost" type="button"></button>
   </div>
@@ -64,9 +73,9 @@
   <section id="reviews" class="block">
     <h2 data-t="reviewsTitle"></h2>
     <div class="carousel">
-      <button id="prevR" class="arrow" type="button" aria-label="previous">‹</button>
+      <button id="prevR" class="arrow" type="button" aria-label="previous"></button>
       <div id="reviewsGrid" class="track"></div>
-      <button id="nextR" class="arrow" type="button" aria-label="next">›</button>
+      <button id="nextR" class="arrow" type="button" aria-label="next"></button>
     </div>
   </section>
 
@@ -83,11 +92,13 @@
   </section>
 </main>
 
+<button id="toTop" class="totop" type="button" aria-label="top">↑</button>
+
 <footer>
   <span>© nitro</span> ·
   <a href="#admin" data-t="adminLink"></a>
 </footer>
 
-<script src="app.js"></script>
+<script src="C:\Users\hayssam\Desktop\nitro-portfolio\app.js"></script>
 </body>
 </html>
