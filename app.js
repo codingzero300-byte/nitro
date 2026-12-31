@@ -7,8 +7,8 @@
    Supabase → Project Settings → API
    Until you do, the site shows sample content and the dashboard stays locked.
    ===================================================================== */
-const SUPABASE_URL = "PASTE_PROJECT_URL";      // e.g. https://abcd1234.supabase.co
-const SUPABASE_ANON_KEY = "PASTE_ANON_KEY";    // the public "anon" key
+const SUPABASE_URL = "https://mjprezvzcwtlreabppvx.supabase.co";      // e.g. https://abcd1234.supabase.co
+const SUPABASE_ANON_KEY = "sb_publishable_i5eQfbYeJEIUQOgG1vEEKQ_kye7ppDO";    // the public "anon" key
 const isConfigured = !SUPABASE_URL.startsWith("PASTE_") && !SUPABASE_ANON_KEY.startsWith("PASTE_");
 
 /* ---------- Text (Arabic and English) ---------- */
