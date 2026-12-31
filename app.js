@@ -7,8 +7,8 @@
    Supabase → Project Settings → API
    Until you do, the site shows sample content and the dashboard stays locked.
    ===================================================================== */
-const SUPABASE_URL = "https://mjprezvzcwtlreabppvx.supabase.co";     
-const SUPABASE_ANON_KEY = "sb_publishable_i5eQfbYeJEIUQOgG1vEEKQ_kye7ppDO";    
+const SUPABASE_URL = "PASTE_PROJECT_URL";      // e.g. https://abcd1234.supabase.co
+const SUPABASE_ANON_KEY = "PASTE_ANON_KEY";    // the public "anon" key
 const isConfigured = !SUPABASE_URL.startsWith("PASTE_") && !SUPABASE_ANON_KEY.startsWith("PASTE_");
 
 /* ---------- Text (Arabic and English) ---------- */
@@ -39,8 +39,6 @@ const T = {
     textAr: "الرأي (عربي)", textEn: "الرأي (English)", ratingField: "التقييم (من 1 إلى 5)",
     passwordTitle: "تغيير كلمة المرور", currentPass: "كلمة المرور الحالية", newPass: "كلمة المرور الجديدة", confirmPass: "تأكيد كلمة المرور الجديدة",
     changePass: "تغيير كلمة المرور", mismatch: "كلمتا المرور غير متطابقتين",
-    leaveReview: "أضف رأيك", reqName: "اسمك", reqText: "رأيك", reqSend: "إرسال الرأي", reqNeed: "اكتب اسمك ورأيك (5 أحرف على الأقل)",
-    reqTitle: "طلبات الآراء", approve: "موافقة", reject: "رفض",
     needTitle: "اكتب عنواناً واحداً على الأقل", needFields: "اكتب الاسم ورأياً واحداً على الأقل",
     badUrl: "الرابط لازم يبدأ بـ https://",
     backSite: "الرجوع للموقع", prev: "السابق", next: "التالي"
@@ -71,8 +69,6 @@ const T = {
     textAr: "Review (Arabic)", textEn: "Review (English)", ratingField: "Rating (1 to 5)",
     passwordTitle: "Change password", currentPass: "Current password", newPass: "New password", confirmPass: "Confirm new password",
     changePass: "Change password", mismatch: "The passwords do not match",
-    leaveReview: "Leave a review", reqName: "Your name", reqText: "Your review", reqSend: "Send review", reqNeed: "Enter your name and a review (at least 5 characters)",
-    reqTitle: "Review requests", approve: "Approve", reject: "Reject",
     needTitle: "Enter at least one title", needFields: "Enter a name and at least one review",
     badUrl: "Links must start with https://",
     backSite: "Back to site", prev: "Previous", next: "Next"
@@ -126,10 +122,10 @@ const tr = k => (T[state.lang] && T[state.lang][k]) || T.ar[k] || k;
 const pick = (o, base) => o[base + "_" + state.lang] || o[base + "_ar"] || "";
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number(n) || 0));
 const profile = () => ({ ...DEFAULTS.profile, ...(dbProfile || {}) });
-const works = () => (dbWorks && (dbProfile || dbWorks.length)) ? dbWorks : DEFAULTS.works;
-const reviews = () => (dbReviews && (dbProfile || dbReviews.length)) ? dbReviews : DEFAULTS.reviews;
-const services = () => (dbServices && dbServices.length) ? dbServices : DEFAULTS.services;
-const skills = () => (dbSkills && dbSkills.length) ? dbSkills : DEFAULTS.skills;
+const works = () => (dbProfile && dbWorks) ? dbWorks : DEFAULTS.works;
+const reviews = () => (dbProfile && dbReviews) ? dbReviews : DEFAULTS.reviews;
+const services = () => (dbProfile && dbServices && dbServices.length) ? dbServices : DEFAULTS.services;
+const skills = () => (dbProfile && dbSkills && dbSkills.length) ? dbSkills : DEFAULTS.skills;
 const isAdmin = () => location.hash === "#admin";
 const safeUrl = u => (/^https:\/\//.test(u) ? u : "");
 const el = (tag, cls, text) => {
@@ -332,8 +328,6 @@ function crudForm(o) {
     for (const d of o.fields) vals[d.key] = refs[d.key].value.trim();
     const bad = o.validate ? o.validate(vals) : "";
     if (bad) { msg.textContent = tr(bad); return; }
-    if (btn.disabled) return;
-    btn.disabled = true; // يمنع الحفظ المكرر
     try {
       const prev = editing || { order: Date.now() };
       const id = editing ? editing.id : o.prefix + Date.now();
@@ -341,11 +335,8 @@ function crudForm(o) {
       await dbSet(o.collection, id, { ...data, id, order: prev.order || Date.now(), sample: false });
       reset();
       msg.className = "ok"; msg.textContent = tr("saved");
-      await refresh();
     } catch (err) {
       msg.textContent = tr("errSave");
-    } finally {
-      btn.disabled = false;
     }
   });
 
@@ -413,53 +404,6 @@ function reviewForm() {
   });
 }
 
-/* ---------- Client review requests: visitors send, the owner approves or rejects ---------- */
-function reviewRequestForm() {
-  return formBox(tr("leaveReview"), [
-    { key: "name", label: tr("reqName") },
-    { key: "text", label: tr("reqText"), multi: true, full: true }
-  ], tr("reqSend"), async r => {
-    if (!sb) return "needSetup";
-    const name = r.name.value.trim(), body = r.text.value.trim();
-    if (name.length < 2 || name.length > 60 || body.length < 5 || body.length > 500) return "reqNeed";
-    const { error } = await sb.from("review_requests").insert({ name, body });
-    if (error) throw error;
-    return true;
-  });
-}
-
-async function drawRequests() {
-  const box = $("aRequests");
-  if (!box || !sb) return;
-  const { data, error } = await sb.from("review_requests").select("id,name,body,created_at").order("created_at", { ascending: false });
-  if (error) { box.replaceChildren(note(tr("errSave"))); return; }
-  box.replaceChildren(...data.map(req => {
-    const row = el("div", "row");
-    const actions = el("div", "row-actions");
-    const ok = el("button", "edit", tr("approve")); ok.type = "button";
-    const no = el("button", "danger", tr("reject")); no.type = "button";
-    ok.addEventListener("click", async () => {
-      try {
-        await dbSet("reviews", "r" + Date.now(), { name: req.name, rating: 5, text_ar: req.body, text_en: "", order: Date.now(), sample: false });
-        const { error: delErr } = await sb.from("review_requests").delete().eq("id", req.id);
-        if (delErr) throw delErr;
-        await refresh();
-        drawRequests();
-      } catch (e) { ok.textContent = tr("errSave"); }
-    });
-    no.addEventListener("click", async () => {
-      try {
-        const { error: delErr } = await sb.from("review_requests").delete().eq("id", req.id);
-        if (delErr) throw delErr;
-        drawRequests();
-      } catch (e) { no.textContent = tr("errSave"); }
-    });
-    actions.append(ok, no);
-    row.append(el("span", "", req.name + " · " + req.body), actions);
-    return row;
-  }));
-}
-
 /* ---------- Dashboard ---------- */
 function route() {
   const on = isAdmin();
@@ -505,8 +449,7 @@ function listRow(label, onDelete, onEdit) {
   }
   const b = el("button", "danger", tr("delete")); b.type = "button";
   b.addEventListener("click", async () => {
-    b.disabled = true;
-    try { await onDelete(); await refresh(); } catch (e) { b.textContent = tr("errSave"); b.disabled = false; }
+    try { await onDelete(); } catch (e) { b.textContent = tr("errSave"); }
   });
   actions.append(b);
   row.append(el("span", "", label), actions);
@@ -572,7 +515,6 @@ function buildDash() {
       years: Number(r.years.value) || 0,
       ontime: clamp(r.ontime.value, 0, 100)
     });
-    await refresh();
     return true;
   }, { reset: false }));
 
@@ -580,7 +522,6 @@ function buildDash() {
   wrap.append(skillForm(), listPanel(tr("skillsList"), "aSkills"));
   wrap.append(workForm(), listPanel(tr("worksTitle"), "aWorks"));
   wrap.append(reviewForm(), listPanel(tr("reviewsTitle"), "aReviews"));
-  wrap.append(listPanel(tr("reqTitle"), "aRequests"));
 
   wrap.append(formBox(tr("passwordTitle"), [
     { key: "cur", label: tr("currentPass"), type: "password" },
@@ -598,7 +539,6 @@ function buildDash() {
 
   $("adminBody").replaceChildren(wrap);
   drawLists();
-  drawRequests();
 }
 
 /* ---------- Live data from Supabase ---------- */
@@ -631,6 +571,7 @@ async function connect() {
   user = data.session ? data.session.user : null;
 
   sb.auth.onAuthStateChange(async (event, session) => {
+    const before = user ? user.id : null;
     user = session ? session.user : null;
     if (event === "SIGNED_IN") {
       try {
@@ -638,12 +579,12 @@ async function connect() {
         if (!existing) await seed();
       } catch (e) {}
     }
-    if (isAdmin()) renderAdmin();
+    // Rebuild the dashboard only when the account changes, so typed fields are kept
+    if (isAdmin() && before !== (user ? user.id : null)) renderAdmin();
   });
 
   sb.channel("docs-changes")
     .on("postgres_changes", { event: "*", schema: "public", table: "docs" }, refresh)
-    .on("postgres_changes", { event: "*", schema: "public", table: "review_requests" }, () => { if (user && isAdmin()) drawRequests(); })
     .subscribe();
 
   await refresh();
@@ -681,10 +622,9 @@ function applyLang() {
   $("prevR").textContent = rtl ? "›" : "‹";
   $("nextR").textContent = rtl ? "‹" : "›";
   $("prevR").setAttribute("aria-label", tr("prev"));
-   $("nextR").setAttribute("aria-label", tr("next"));
+  $("nextR").setAttribute("aria-label", tr("next"));
   document.title = "Haitham · nitro — " + (rtl ? "معرض أعمال" : "Portfolio");
   render();
-  $("reviewRequest").replaceChildren(reviewRequestForm());
   if (user && isAdmin()) buildDash();
 }
 
