@@ -126,10 +126,10 @@ const tr = k => (T[state.lang] && T[state.lang][k]) || T.ar[k] || k;
 const pick = (o, base) => o[base + "_" + state.lang] || o[base + "_ar"] || "";
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number(n) || 0));
 const profile = () => ({ ...DEFAULTS.profile, ...(dbProfile || {}) });
-const works = () => (dbProfile && dbWorks) ? dbWorks : DEFAULTS.works;
-const reviews = () => (dbProfile && dbReviews) ? dbReviews : DEFAULTS.reviews;
-const services = () => (dbProfile && dbServices && dbServices.length) ? dbServices : DEFAULTS.services;
-const skills = () => (dbProfile && dbSkills && dbSkills.length) ? dbSkills : DEFAULTS.skills;
+const works = () => (dbWorks && (dbProfile || dbWorks.length)) ? dbWorks : DEFAULTS.works;
+const reviews = () => (dbReviews && (dbProfile || dbReviews.length)) ? dbReviews : DEFAULTS.reviews;
+const services = () => (dbServices && dbServices.length) ? dbServices : DEFAULTS.services;
+const skills = () => (dbSkills && dbSkills.length) ? dbSkills : DEFAULTS.skills;
 const isAdmin = () => location.hash === "#admin";
 const safeUrl = u => (/^https:\/\//.test(u) ? u : "");
 const el = (tag, cls, text) => {
@@ -332,6 +332,8 @@ function crudForm(o) {
     for (const d of o.fields) vals[d.key] = refs[d.key].value.trim();
     const bad = o.validate ? o.validate(vals) : "";
     if (bad) { msg.textContent = tr(bad); return; }
+    if (btn.disabled) return;
+    btn.disabled = true; // يمنع الحفظ المكرر
     try {
       const prev = editing || { order: Date.now() };
       const id = editing ? editing.id : o.prefix + Date.now();
@@ -339,8 +341,11 @@ function crudForm(o) {
       await dbSet(o.collection, id, { ...data, id, order: prev.order || Date.now(), sample: false });
       reset();
       msg.className = "ok"; msg.textContent = tr("saved");
+      await refresh();
     } catch (err) {
       msg.textContent = tr("errSave");
+    } finally {
+      btn.disabled = false;
     }
   });
 
@@ -438,6 +443,7 @@ async function drawRequests() {
         await dbSet("reviews", "r" + Date.now(), { name: req.name, rating: 5, text_ar: req.body, text_en: "", order: Date.now(), sample: false });
         const { error: delErr } = await sb.from("review_requests").delete().eq("id", req.id);
         if (delErr) throw delErr;
+        await refresh();
         drawRequests();
       } catch (e) { ok.textContent = tr("errSave"); }
     });
@@ -499,7 +505,8 @@ function listRow(label, onDelete, onEdit) {
   }
   const b = el("button", "danger", tr("delete")); b.type = "button";
   b.addEventListener("click", async () => {
-    try { await onDelete(); } catch (e) { b.textContent = tr("errSave"); }
+    b.disabled = true;
+    try { await onDelete(); await refresh(); } catch (e) { b.textContent = tr("errSave"); b.disabled = false; }
   });
   actions.append(b);
   row.append(el("span", "", label), actions);
@@ -565,6 +572,7 @@ function buildDash() {
       years: Number(r.years.value) || 0,
       ontime: clamp(r.ontime.value, 0, 100)
     });
+    await refresh();
     return true;
   }, { reset: false }));
 
